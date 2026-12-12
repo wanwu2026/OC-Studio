@@ -230,7 +230,7 @@ jobs:
           PKG=$(echo "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
           VNAME=$(echo "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
           VCODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
-          MINSDK=$(echo "$BADGING" | sed -n "s/^sdkVersion:'\([^']*\)'.*/\1/p")
+          MINSDK=$(echo "$BADGING" | grep -o "sdkVersion:'[0-9]*'" | head -1 | cut -d"'" -f2)
           TSDK=$(echo "$BADGING" | sed -n "s/^targetSdkVersion:'\([^']*\)'.*/\1/p")
           echo "package=$PKG version=$VNAME ($VCODE) minSdk=$MINSDK targetSdk=$TSDK"
           test "$PKG" = "$ANDROID_APPID"
