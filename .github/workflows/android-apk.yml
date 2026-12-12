@@ -149,7 +149,7 @@ jobs:
           test -f android/app/src/main/assets/public/index.html
           test -f android/app/src/main/assets/capacitor.config.json
           grep -q "$ANDROID_APPID" android/app/src/main/assets/capacitor.config.json
-          ls android/app/src/main/assets/public | head -5
+          ls android/app/src/main/assets/public | awk 'NR<=5'
 
       # ---------- 6. 签名条件探测（只判断有没有密钥，密钥不落盘） ----------
       - name: 检查签名密钥
@@ -230,13 +230,13 @@ jobs:
           PKG=$(echo "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
           VNAME=$(echo "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
           VCODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
-          MINSDK=$(echo "$BADGING" | grep -o "sdkVersion:'[0-9]*'" | head -1 | cut -d"'" -f2)
+          MINSDK=$(printf '%s\n' "$BADGING" | awk -F"'" '/sdkVersion:/ && !/targetSdkVersion/ && !m {m=$2} END{print m}')
           TSDK=$(echo "$BADGING" | sed -n "s/^targetSdkVersion:'\([^']*\)'.*/\1/p")
           echo "package=$PKG version=$VNAME ($VCODE) minSdk=$MINSDK targetSdk=$TSDK"
           test "$PKG" = "$ANDROID_APPID"
 
           "$BT_DIR/apksigner" verify --verbose --print-certs "$APK" | tee /tmp/verify.txt
-          unzip -l "$APK" | grep -q "assets/public/index.html" || { echo "APK 内缺少 assets/public/index.html"; exit 1; }
+          unzip -l "$APK" | awk '/assets\/public\/index.html/ {f=1} END {exit !f}' || { echo "APK 内缺少 assets/public/index.html"; exit 1; }
 
           SHA=$(sha256sum "$APK" | awk '{print $1}')
           SIZE=$(du -h "$APK" | cut -f1)
